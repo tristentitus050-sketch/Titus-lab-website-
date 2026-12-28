@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Titus Labs — Discord Bot Tools</title>
+  <meta name="description" content="Build Discord slash commands, preview replies live, and generate bot invite links with Titus Labs." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F4F5F7;
+      --surface: #FFFFFF;
+      --surface-2: #EEF0F4;
+      --border: #D9DCE3;
+      --text: #111318;
+      --muted: #565C6B;
+      --accent: #5865F2;
+      --accent-hover: #4752C4;
+      --ok: #16A34A;
+      --discord-bg: #313338;
+      --discord-card: #2B2D31;
+      --discord-text: #F2F3F5;
+      --discord-muted: #B5BAC1;
+      --radius: 14px;
+    }
+    html.dark {
+      --bg: #0B0D11;
+      --surface: #12151C;
+      --surface-2: #191D26;
+      --border: #252A36;
+      --text: #ECEEF2;
+      --muted: #9AA2B2;
+      --accent: #5865F2;
+      --accent-hover: #6A76FF;
+      --ok: #22C55E;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3 {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+    code, pre, .mono {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      height: 64px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font: 600 14px/1 'DM Sans', sans-serif;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .hero {
+      padding: 52px 0 36px;
+    }
+    .hero h1 {
+      font-size: clamp(30px, 5vw, 48px);
+      line-height: 1.1;
+      max-width: 720px;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 17px;
+      max-width: 640px;
+      margin: 14px 0 24px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    .tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 16px;
+      border-radius: 9px;
+      font: 600 14px/1 'DM Sans', sans-serif;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card h2 {
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+    .card .sub {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0 0 16px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 12px 0 6px;
+    }
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 10px 12px;
+      font: 500 14px/1.4 'DM Sans', sans-serif;
+      outline: none;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .input-prefix {
+      display: flex;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .input-prefix span {
+      padding: 0 10px 0 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .input-prefix input {
+      border: 0;
+      background: transparent;
+      padding-left: 0;
+    }
+    .input-prefix:focus-within { border-color: var(--accent); }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font: 600 12px/1 'DM Sans', sans-serif;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); }
+    .discord-box {
+      background: var(--discord-bg);
+      color: var(--discord-text);
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid #23252A;
+    }
+    .discord-slash {
+      font-size: 12px;
+      color: var(--discord-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .discord-msg {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .discord-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .discord-author {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .app-tag {
+      background: #5865F2;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+    }
+    .discord-time {
+      color: #949BA4;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .discord-body {
+      margin-top: 4px;
+      font-size: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 16px 0 8px;
+      flex-wrap: wrap;
+    }
+    .lang-btns {
+      display: flex;
+      gap: 6px;
+    }
+    pre {
+      margin: 0;
+      background: #0D1016;
+      color: #E5E9F0;
+      border: 1px solid #252A36;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      max-height: 300px;
+    }
+    .perms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .perm {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface-2);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      margin: 0;
+    }
+    .url-out {
+      margin-top: 14px;
+      padding: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12.5px;
+      word-break: break-all;
+    }
+    .hidden { display: none; }
+    .status {
+      color: var(--ok);
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 18px;
+      margin-top: 8px;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 48px;
+      padding: 24px 0 40px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .foot-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#top">
+        <span class="brand-mark">T</span>
+        <span>Titus Labs</span>
+      </a>
+      <div class="nav-actions">
+        <button class="btn" id="themeBtn" type="button">Light Mode</button>
+        <a class="btn btn-primary" href="https://ais-pre-at3tpppjdw6z7ttdzkdcqz-439393285809.us-east1.run.app">Open Live Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <section class="hero">
+      <h1>Build Discord slash commands &amp; bot invites in seconds.</h1>
+      <p>Use this standalone Titus Labs toolkit right in your browser with zero setup. For live bot login, server management, and 24/7 Live Host, launch the hosted Titus Labs dashboard.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://ais-pre-at3tpppjdw6z7ttdzkdcqz-439393285809.us-east1.run.app">Launch Titus Labs Dashboard</a>
+        <a class="btn" href="#tools">Jump to Tools</a>
+      </div>
+    </section>
+
+    <section id="tools">
+      <div class="tabs" role="tablist">
+        <button class="tab active" type="button" data-tab="builder">Command Builder</button>
+        <button class="tab" type="button" data-tab="invite">Invite Generator</button>
+      </div>
+
+      <div id="tab-builder" class="grid">
+        <div class="card">
+          <h2>Simple Command Maker</h2>
+          <p class="sub">Pick a starter or write your own slash command.</p>
+
+          <div class="chips" id="starters">
+            <button class="chip" type="button" data-name="link" data-desc="Share my official link" data-reply="Check out our link here: https://example.com">Link</button>
+            <button class="chip" type="button" data-name="ping" data-desc="Check if the bot is online" data-reply="Pong! Bot is online and ready.">Ping</button>
+            <button class="chip" type="button" data-name="rules" data-desc="Show the server rules" data-reply="1. Be respectful\n2. No spam\n3. Follow Discord ToS">Rules</button>
+            <button class="chip" type="button" data-name="help" data-desc="List available commands" data-reply="Try /link, /ping, or /rules to get started.">Help</button>
+          </div>
+
+          <label for="botName">Bot Name (preview only)</label>
+          <input id="botName" type="text" value="Titus Bot" maxlength="32" />
+
+          <label for="cmdName">Command Name</label>
+          <div class="input-prefix">
+            <span>/</span>
+            <input id="cmdName" type="text" value="link" maxlength="32" placeholder="my-command" />
+          </div>
+
+          <label for="cmdDesc">Short Description</label>
+          <input id="cmdDesc" type="text" value="Share my official link" maxlength="100" />
+
+          <label for="cmdReply">Bot Reply</label>
+          <textarea id="cmdReply" placeholder="What should your bot say?">Check out our link here: https://example.com</textarea>
+
+          <div class="chips">
+            <button class="chip" type="button" data-insert="{user}">+ {user}</button>
+            <button class="chip" type="button" data-insert="{server}">+ {server}</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Live Discord Preview</h2>
+          <p class="sub">How your reply appears when someone runs the command.</p>
+
+          <div class="discord-box">
+            <div class="discord-slash">
+              <span><strong>@You</strong> used</span>
+              <span class="mono" style="color:#949CF7" id="previewCmd">/link</span>
+            </div>
+            <div class="discord-msg">
+              <div class="discord-avatar" id="previewAvatar">T</div>
+              <div style="min-width:0;flex:1">
+                <div class="discord-author">
+                  <span id="previewBot">Titus Bot</span>
+                  <span class="app-tag">APP</span>
+                  <span class="discord-time">Today at 12:00 PM</span>
+                </div>
+                <div class="discord-body" id="previewReply">Check out our link here: https://example.com</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="code-head">
+            <div class="lang-btns" id="langBtns">
+              <button class="chip" type="button" data-lang="nodejs" style="border-color:var(--accent)">Node.js</button>
+              <button class="chip" type="button" data-lang="python">Python</button>
+              <button class="chip" type="button" data-lang="json">JSON</button>
+            </div>
+            <button class="btn" type="button" id="copyCodeBtn">Copy Code</button>
+          </div>
+          <pre><code id="codeOut"></code></pre>
+          <div class="status" id="codeStatus"></div>
+        </div>
+      </div>
+
+      <div id="tab-invite" class="card hidden">
+        <h2>Bot Invite Link Generator</h2>
+        <p class="sub">Enter your Discord Application ID and select the permissions your bot needs.</p>
+
+        <label for="appId">Discord Application / Bot Client ID</label>
+        <input id="appId" type="text" placeholder="e.g. 123456789012345678" />
+
+        <label>Permissions</label>
+        <div class="perms-grid" id="permsGrid"></div>
+
+        <label>Invite URL</label>
+        <div class="url-out mono" id="inviteOut">Enter a valid numeric Application ID above.</div>
+
+        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-primary" type="button" id="copyInviteBtn">Copy Invite Link</button>
+          <a class="btn hidden" id="openInviteBtn" href="#">Open Invite Link</a>
+        </div>
+        <div class="status" id="inviteStatus"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-row">
+      <span>Titus Labs — Standalone HTML Toolkit</span>
+      <span>For live token login &amp; bot hosting, use the hosted Titus Labs dashboard.</span>
+    </div>
+  </footer>
+
+  <script>
+    const html = document.documentElement;
+    const themeBtn = document.getElementById('themeBtn');
+    themeBtn.addEventListener('click', () => {
+      const isDark = html.classList.toggle('dark');
+      themeBtn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    });
+
+    const tabs = document.querySelectorAll('.tab');
+    const tabBuilder = document.getElementById('tab-builder');
+    const tabInvite = document.getElementById('tab-invite');
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tabs.forEach((t) => t.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.tab;
+        tabBuilder.classList.toggle('hidden', target !== 'builder');
+        tabInvite.classList.toggle('hidden', target !== 'invite');
+      });
+    });
+
+    const botNameEl = document.getElementById('botName');
+    const cmdNameEl = document.getElementById('cmdName');
+    const cmdDescEl = document.getElementById('cmdDesc');
+    const cmdReplyEl = document.getElementById('cmdReply');
+    const previewCmd = document.getElementById('previewCmd');
+    const previewBot = document.getElementById('previewBot');
+    const previewAvatar = document.getElementById('previewAvatar');
+    const previewReply = document.getElementById('previewReply');
+    const codeOut = document.getElementById('codeOut');
+    const codeStatus = document.getElementById('codeStatus');
+    let currentLang = 'nodejs';
+
+    function cleanName(raw) {
+      return raw.trim().replace(/^\/+/, '').toLowerCase()
+        .replace(/\s+/g, '-').replace(/[^a-z0-9_-]/g, '')
+        .replace(/-+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'command';
+    }
+
+    function jsStr(s) { return JSON.stringify(s); }
+
+    function renderBuilder() {
+      const name = cleanName(cmdNameEl.value);
+      const desc = (cmdDescEl.value.trim() || ('Run /' + name)).slice(0, 100);
+      const reply = cmdReplyEl.value || 'Hello from Titus Labs!';
+      const bot = botNameEl.value.trim() || 'Titus Bot';
+
+      previewCmd.textContent = '/' + name;
+      previewBot.textContent = bot;
+      previewAvatar.textContent = bot.charAt(0).toUpperCase() || 'T';
+      previewReply.textContent = reply
+        .replaceAll('{user}', '@You')
+        .replaceAll('{server}', 'Your Server');
+
+      if (currentLang === 'nodejs') {
+        codeOut.textContent =
+`const { SlashCommandBuilder } = require('discord.js');
+
+module.exports = {
+  data: new SlashCommandBuilder()
+    .setName(${jsStr(name)})
+    .setDescription(${jsStr(desc)}),
+  async execute(interaction) {
+    await interaction.reply(${jsStr(reply)});
+  },
+};`;
+      } else if (currentLang === 'python') {
+        const pyReply = reply.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n');
+        const pyDesc = desc.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+        codeOut.textContent =
+`import discord
+from discord import app_commands
+
+@app_commands.command(name="${name}", description="${pyDesc}")
+async def ${name.replace(/-/g, '_')}(interaction: discord.Interaction):
+    await interaction.response.send_message("${pyReply}")`;
+      } else {
+        codeOut.textContent = JSON.stringify({
+          name,
+          description: desc,
+          type: 1,
+          reply
+        }, null, 2);
+      }
+    }
+
+    [botNameEl, cmdNameEl, cmdDescEl, cmdReplyEl].forEach((el) => el.addEventListener('input', renderBuilder));
+
+    document.querySelectorAll('#starters .chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        cmdNameEl.value = btn.dataset.name;
+        cmdDescEl.value = btn.dataset.desc;
+        cmdReplyEl.value = btn.dataset.reply.replace(/\\n/g, '\n');
+        renderBuilder();
+      });
+    });
+
+    document.querySelectorAll('[data-insert]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        cmdReplyEl.value += (cmdReplyEl.value.endsWith(' ') || !cmdReplyEl.value ? '' : ' ') + btn.dataset.insert;
+        renderBuilder();
+      });
+    });
+
+    document.querySelectorAll('#langBtns .chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentLang = btn.dataset.lang;
+        document.querySelectorAll('#langBtns .chip').forEach((b) => {
+          b.style.borderColor = b === btn ? 'var(--accent)' : 'var(--border)';
+        });
+        renderBuilder();
+      });
+    });
+
+    function copyText(text, statusEl, okMsg) {
+      if (!text) return;
+      const done = () => {
+        statusEl.textContent = okMsg;
+        setTimeout(() => { statusEl.textContent = ''; }, 2400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, done) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      ta.remove
